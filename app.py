@@ -16,7 +16,6 @@ def load_data():
     return rows
 
 def parse_numeric(values):
-    """Returns list of (value_or_NA) keeping NA as string."""
     result = []
     for v in values:
         v = v.strip()
@@ -27,15 +26,9 @@ def parse_numeric(values):
     return result
 
 def compute_numeric_stats(values_raw):
-    """
-    values_raw: list of floats or "NA"
-    Returns dict with freq tables and descriptive stats.
-    """
-    # Separate numeric and NA
     numeric = [v for v in values_raw if v != "NA"]
     na_count = values_raw.count("NA")
 
-    # ----- Frequency table using bins -----
     if not numeric:
         return {}
 
@@ -51,19 +44,15 @@ def compute_numeric_stats(values_raw):
         count = sum(1 for v in numeric if lo <= v < hi) if i < num_bins - 1 else sum(1 for v in numeric if lo <= v <= hi)
         bins.append({"label": label, "count": count})
 
-    # Add NA bin if any
     if na_count > 0:
         bins.append({"label": "NA", "count": na_count})
 
     total = len(values_raw)
-    # Absolute frequencies
     abs_freq = [b["count"] for b in bins]
     labels = [b["label"] for b in bins]
 
-    # Relative frequencies (%)
     rel_freq = [round(c / total * 100, 2) for c in abs_freq]
 
-    # Accumulated frequencies (only over numeric bins, NA excluded from accumulation)
     acc_freq = []
     acc = 0
     for b in bins:
@@ -71,9 +60,8 @@ def compute_numeric_stats(values_raw):
             acc += b["count"]
             acc_freq.append(acc)
         else:
-            acc_freq.append(None)  # NA bin has no accumulation
+            acc_freq.append(None)
 
-    # Descriptive stats (ignoring NA)
     sorted_num = sorted(numeric)
     n = len(sorted_num)
     mean = round(sum(sorted_num) / n, 3) if n else None
@@ -82,7 +70,6 @@ def compute_numeric_stats(values_raw):
     else:
         median = round((sorted_num[n // 2 - 1] + sorted_num[n // 2]) / 2, 3)
 
-    # Mode: most common bin label
     freq_counter = Counter()
     for v in numeric:
         idx = min(int((v - mn) / bin_width), num_bins - 1)
@@ -102,7 +89,6 @@ def compute_numeric_stats(values_raw):
     }
 
 def compute_categorical_stats(values_raw):
-    """For color column."""
     counter = Counter(v if v.strip() != "" else "NA" for v in values_raw)
     labels = list(counter.keys())
     counts = [counter[l] for l in labels]
